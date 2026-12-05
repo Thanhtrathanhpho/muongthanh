@@ -10,8 +10,8 @@
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
   #msg { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; color: #0b3a8f; font-size: 16px; line-height: 1.6; padding: 0 16px; }
   #bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: #0b3a8f; color: #fff; padding: 12px 16px; text-align: center; font-size: 15px; }
-  #bar a, #msg a { color: #ffd84d; font-weight: bold; }
-  #msg a { color: #0b3a8f; }
+  #bar a { color: #ffd84d; font-weight: bold; }
+  #msg a { color: #0b3a8f; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -24,13 +24,16 @@
   document.getElementById('lnk').href = EXEC;
   document.getElementById('lnk2').href = EXEC;
   var ua = navigator.userAgent || '';
-  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var isSafari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(ua);
-  var inApp = /Zalo|FBAN|FBAV|Instagram|Line\//i.test(ua);
+  var mobile = /iPad|iPhone|iPod|Android|Zalo|FBAN|FBAV/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var KEY = 'mt_mo_truc_tiep';
 
-  if (isIOS || isSafari || inApp) {
-    // iPhone/iPad/Safari và trình duyệt trong Zalo/Facebook chặn ứng dụng Google nhúng trong trang khác
-    // => mở thẳng ứng dụng (vẫn hiện dòng thông báo của Google, nhưng chắc chắn vào được)
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
+  function moTrucTiep() { set(KEY, String(Date.now())); location.replace(EXEC); }
+
+  // Máy này trước đây không hiện được ứng dụng trong khung (trong 7 ngày gần nhất) → mở thẳng luôn, khỏi chờ
+  var lan = Number(get(KEY) || 0);
+  if (lan && Date.now() - lan < 7 * 24 * 3600 * 1000) {
     location.replace(EXEC);
   } else {
     var ready = false;
@@ -41,10 +44,15 @@
     f.setAttribute('allowfullscreen', '');
     document.body.appendChild(f);
     window.addEventListener('message', function (e) {
-      if (e.data && e.data.mt === 'ready') { ready = true; document.getElementById('bar').style.display = 'none'; document.getElementById('msg').style.display = 'none'; }
+      if (e.data && e.data.mt === 'ready') {            // ứng dụng đã hiện trong khung → không còn dòng thông báo của Google
+        ready = true; set(KEY, null);
+        document.getElementById('bar').style.display = 'none';
+        document.getElementById('msg').style.display = 'none';
+      }
     });
-    setTimeout(function () { if (!ready) document.getElementById('bar').style.display = 'block'; }, 8000);
-    setTimeout(function () { if (!ready) location.replace(EXEC); }, 20000);   // không nhúng được => tự mở thẳng ứng dụng
+    document.getElementById('lnk2').onclick = function (ev) { ev.preventDefault(); moTrucTiep(); };
+    setTimeout(function () { if (!ready) document.getElementById('bar').style.display = 'block'; }, mobile ? 6000 : 8000);
+    setTimeout(function () { if (!ready) moTrucTiep(); }, mobile ? 14000 : 20000);   // không hiện được trong khung → tự mở thẳng
   }
 </script>
 </body>
