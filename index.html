@@ -3,56 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Theo dõi xử lý sai phạm – Mường Thanh | Thanh tra TP Hà Nội</title>
-<meta name="theme-color" content="#0b3a8f">
+<title>Theo dõi NQ 96/2026 – Thanh tra Thành phố Hà Nội</title>
+<meta name="theme-color" content="#173b6c">
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #f4f7fc; font-family: Arial, Helvetica, sans-serif; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #f3f5f9; font-family: Arial, Helvetica, sans-serif; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
-  #msg { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; color: #0b3a8f; font-size: 16px; line-height: 1.6; padding: 0 16px; }
-  #bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: #0b3a8f; color: #fff; padding: 12px 16px; text-align: center; font-size: 15px; }
+  #msg { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; color: #173b6c; font-size: 16px; line-height: 1.6; padding: 0 16px; }
+  #bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: #173b6c; color: #fff; padding: 12px 16px; text-align: center; font-size: 15px; }
   #bar a { color: #ffd84d; font-weight: bold; }
-  #msg a { color: #0b3a8f; font-weight: bold; }
+  #msg a { color: #173b6c; font-weight: bold; }
 </style>
 </head>
 <body>
 <div id="msg">Đang mở ứng dụng…<br><a id="lnk" href="#">Bấm vào đây nếu chờ lâu</a></div>
 <div id="bar">Ứng dụng chưa hiện? <a id="lnk2" href="#">Bấm vào đây để mở trực tiếp</a></div>
 <script>
-  // ĐƯỜNG DẪN ỨNG DỤNG (chỉ sửa dòng này nếu link /exec thay đổi)
+  // ĐƯỜNG DẪN ỨNG DỤNG (giữ nguyên link /exec của dự án cũ – chỉ sửa dòng này nếu link /exec thay đổi)
   var EXEC = 'https://script.google.com/macros/s/AKfycbwRQjGDiCjxa9VCacjR_IXMw0-buzwkKaE5KjB74Sza2jNL-AdSehH7ZAkCyqpbFxdB6w/exec';
 
-  document.getElementById('lnk').href = EXEC;
-  document.getElementById('lnk2').href = EXEC;
-  var ua = navigator.userAgent || '';
-  var mobile = /iPad|iPhone|iPod|Android|Zalo|FBAN|FBAV/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var KEY = 'mt_mo_truc_tiep';
-
-  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
-  function moTrucTiep() { set(KEY, String(Date.now())); location.replace(EXEC); }
-
-  // Máy này trước đây không hiện được ứng dụng trong khung (trong 7 ngày gần nhất) → mở thẳng luôn, khỏi chờ
-  var lan = Number(get(KEY) || 0);
-  if (lan && Date.now() - lan < 7 * 24 * 3600 * 1000) {
-    location.replace(EXEC);
+  if (EXEC.indexOf('https://script.google.com/') !== 0) {
+    document.getElementById('msg').innerHTML = 'Trang chưa được gắn đường dẫn ứng dụng.<br>Mở tệp index.html trên GitHub → bút chì (Edit) → thay DAN_LINK_EXEC_VAO_DAY bằng link /exec.';
   } else {
-    var ready = false;
-    var f = document.createElement('iframe');
-    f.src = EXEC;
-    f.title = 'Hệ thống theo dõi xử lý sai phạm hệ sinh thái Mường Thanh';
-    f.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
-    f.setAttribute('allowfullscreen', '');
-    document.body.appendChild(f);
-    window.addEventListener('message', function (e) {
-      if (e.data && e.data.mt === 'ready') {            // ứng dụng đã hiện trong khung → không còn dòng thông báo của Google
-        ready = true; set(KEY, null);
-        document.getElementById('bar').style.display = 'none';
-        document.getElementById('msg').style.display = 'none';
-      }
-    });
-    document.getElementById('lnk2').onclick = function (ev) { ev.preventDefault(); moTrucTiep(); };
-    setTimeout(function () { if (!ready) document.getElementById('bar').style.display = 'block'; }, mobile ? 6000 : 8000);
-    setTimeout(function () { if (!ready) moTrucTiep(); }, mobile ? 14000 : 20000);   // không hiện được trong khung → tự mở thẳng
+    document.getElementById('lnk').href = EXEC;
+    document.getElementById('lnk2').href = EXEC;
+    var ua = navigator.userAgent || '';
+    var mobile = /iPad|iPhone|iPod|Android|Zalo|FBAN|FBAV/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var KEY = 'nq96_mo_truc_tiep';
+    var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    var set = function (k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } };
+    var moTrucTiep = function () { set(KEY, String(Date.now())); location.replace(EXEC); };
+
+    // Máy này trước đây không hiện được ứng dụng trong khung (trong 7 ngày gần nhất) → mở thẳng luôn
+    var lan = Number(get(KEY) || 0);
+    if (lan && Date.now() - lan < 7 * 24 * 3600 * 1000) {
+      location.replace(EXEC);
+    } else {
+      var ready = false;
+      var f = document.createElement('iframe');
+      f.src = EXEC;
+      f.title = 'Theo dõi thực hiện Nghị quyết 96/2026/NQ-HĐND – Thanh tra Thành phố';
+      f.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
+      f.setAttribute('allowfullscreen', '');
+      document.body.appendChild(f);
+      window.addEventListener('message', function (e) {
+        if (e.data && e.data.mt === 'ready') {
+          ready = true; set(KEY, null);
+          document.getElementById('bar').style.display = 'none';
+          document.getElementById('msg').style.display = 'none';
+        }
+      });
+      document.getElementById('lnk2').onclick = function (ev) { ev.preventDefault(); moTrucTiep(); };
+      setTimeout(function () { if (!ready) document.getElementById('bar').style.display = 'block'; }, mobile ? 6000 : 8000);
+      setTimeout(function () { if (!ready) moTrucTiep(); }, mobile ? 14000 : 20000);
+    }
   }
 </script>
 </body>
